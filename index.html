@@ -2,60 +2,281 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Prova marker bonsai</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Il giardino zen</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <style>
-    body { margin: 0; overflow: hidden; font-family: -apple-system, sans-serif; }
-    #etichetta {
-      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-      z-index: 10; padding: 12px 22px; border-radius: 30px;
-      background: rgba(255,255,255,0.92); font-size: 22px; font-weight: 700;
-      color: #333; box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; font-family: -apple-system, "Helvetica Neue", sans-serif; color: #2f2a24; }
+
+    /* Messaggio iniziale */
+    #suggerimento {
+      position: fixed; top: calc(env(safe-area-inset-top) + 18px); left: 50%; transform: translateX(-50%);
+      z-index: 20; padding: 10px 20px; border-radius: 30px;
+      background: rgba(255, 250, 240, 0.92); font-size: 16px; font-weight: 600;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18); white-space: nowrap;
     }
+
+    /* Scheda di cura */
+    #scheda {
+      position: fixed; z-index: 20;
+      left: 14px; right: 96px; bottom: calc(env(safe-area-inset-bottom) + 16px);
+      max-height: 46vh; overflow-y: auto;
+      padding: 16px 18px; border-radius: 22px;
+      background: rgba(255, 250, 240, 0.94);
+      border: 4px solid var(--bordo, #ccc);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+      transform: translateY(130%); transition: transform 0.45s ease;
+    }
+    #scheda.visibile { transform: translateY(0); }
+    #scheda h1 { margin: 0; font-family: Georgia, serif; font-size: 22px; }
+    #scheda .botanico { margin: 2px 0 10px; font-style: italic; font-size: 14px; opacity: 0.7; }
+    #scheda ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+    #scheda li { margin-bottom: 4px; }
+
+    /* Pannello del significato */
+    #significato {
+      position: fixed; z-index: 25;
+      left: 14px; right: 96px; bottom: calc(env(safe-area-inset-bottom) + 16px);
+      padding: 18px; border-radius: 22px;
+      background: var(--sfondo, #fff); border: 4px solid var(--bordo, #ccc);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+      font-size: 15px; line-height: 1.5; display: none;
+    }
+    #significato.visibile { display: block; }
+    #significato .chiudi { float: right; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: inherit; }
+
+    /* Pulsanti rotondi */
+    #pulsanti {
+      position: fixed; z-index: 30; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 18px);
+      display: flex; flex-direction: column; gap: 14px;
+      opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+    }
+    #pulsanti.visibili { opacity: 1; pointer-events: auto; }
+    .tondo {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--sfondo, #eee); border: 4px solid var(--bordo, #ccc);
+      box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0; text-decoration: none; color: #2f2a24;
+    }
+    .tondo svg { width: 28px; height: 28px; }
+    .tondo.attivo { box-shadow: 0 0 0 4px rgba(255,255,255,0.8), 0 3px 12px rgba(0,0,0,0.25); }
   </style>
 </head>
 <body>
-  <div id="etichetta">Inquadra un cartellino</div>
+  <div id="suggerimento">Inquadra un cartellino 🌱</div>
+
+  <div id="scheda">
+    <h1 id="nome"></h1>
+    <p class="botanico" id="botanico"></p>
+    <ul id="cure"></ul>
+  </div>
+
+  <div id="significato">
+    <button class="chiudi" aria-label="Chiudi">×</button>
+    <div id="testoSignificato"></div>
+  </div>
+
+  <div id="pulsanti">
+    <button class="tondo" id="btnSignificato" aria-label="Ascolta il significato">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+    </button>
+    <a class="tondo" id="btnMusica" target="_blank" rel="noopener" aria-label="Ascolta la musica su Spotify">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      </svg>
+    </a>
+  </div>
 
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiScanning: yes; uiLoading: yes"
+    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiScanning: no; uiLoading: yes"
     color-space="sRGB"
-    renderer="colorManagement: true"
+    renderer="colorManagement: true; physicallyCorrectLights: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
 
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-assets timeout="30000">
+      <a-asset-item id="m0" src="./modelli/0-juniperus.glb"></a-asset-item>
+      <a-asset-item id="m1" src="./modelli/1-cercis.glb"></a-asset-item>
+      <a-asset-item id="m2" src="./modelli/2-cornus.glb"></a-asset-item>
+      <a-asset-item id="m3" src="./modelli/3-picea.glb"></a-asset-item>
+      <a-asset-item id="m4" src="./modelli/4-albizia.glb"></a-asset-item>
+      <a-asset-item id="m5" src="./modelli/5-acer.glb"></a-asset-item>
+    </a-assets>
 
-    <!-- L'ordine deve essere lo stesso usato nel compilatore -->
-    <a-entity mindar-image-target="targetIndex: 0" data-nome="Juniperus"></a-entity>
-    <a-entity mindar-image-target="targetIndex: 1" data-nome="Cercis chinensis"></a-entity>
-    <a-entity mindar-image-target="targetIndex: 2" data-nome="Cornus kousa"></a-entity>
-    <a-entity mindar-image-target="targetIndex: 3" data-nome="Picea abies"></a-entity>
-    <a-entity mindar-image-target="targetIndex: 4" data-nome="Albizia"></a-entity>
-    <a-entity mindar-image-target="targetIndex: 5" data-nome="Acer"></a-entity>
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-entity light="type: ambient; intensity: 1.6"></a-entity>
+    <a-entity light="type: directional; intensity: 2.2" position="0.5 1 1"></a-entity>
+
+    <!-- Un target per ogni cartellino, nello stesso ordine del file targets.mind.
+         scale = grandezza del bonsai, position = spostamento (x y z) rispetto al cartellino -->
+    <a-entity class="target" mindar-image-target="targetIndex: 0">
+      <a-entity gltf-model="#m0" scale="0.6 0.6 0.6" position="0 -0.15 0.15"></a-entity>
+    </a-entity>
+    <a-entity class="target" mindar-image-target="targetIndex: 1">
+      <a-entity gltf-model="#m1" scale="0.6 0.6 0.6" position="0 -0.15 0.15"></a-entity>
+    </a-entity>
+    <a-entity class="target" mindar-image-target="targetIndex: 2">
+      <a-entity gltf-model="#m2" scale="0.6 0.6 0.6" position="0 -0.15 0.15"></a-entity>
+    </a-entity>
+    <a-entity class="target" mindar-image-target="targetIndex: 3">
+      <a-entity gltf-model="#m3" scale="0.6 0.6 0.6" position="0 -0.15 0.15"></a-entity>
+    </a-entity>
+    <a-entity class="target" mindar-image-target="targetIndex: 4">
+      <a-entity gltf-model="#m4" scale="0.6 0.6 0.6" position="0 -0.15 0.15"></a-entity>
+    </a-entity>
+    <a-entity class="target" mindar-image-target="targetIndex: 5">
+      <a-entity gltf-model="#m5" scale="0.6 0.6 0.6" position="0 -0.15 0.15"></a-entity>
+    </a-entity>
   </a-scene>
 
   <script>
-    const etichetta = document.getElementById('etichetta');
-    const colori = ['#c2c02c', '#f28c00', '#46dcff', '#f6cfcf', '#e6b6fb', '#ffca33'];
+    /* ====== CONTENUTI: modifica qui testi, colori, link e audio ====== */
+    const PIANTE = [
+      {
+        nome: "Ginepro",
+        botanico: "Juniperus",
+        bordo: "#f7d1ce", sfondo: "#c1bf2b",
+        cure: [
+          "Tienilo all'aperto tutto l'anno, in pieno sole.",
+          "Annaffia quando la superficie del terriccio è asciutta.",
+          "Sopporta bene il freddo: non portarlo in casa d'inverno.",
+          "Pota pinzando i germogli nuovi in primavera e in estate."
+        ],
+        significato: "È una pianta legata a protezione, purificazione, guarigione e connessione con il divino. Nelle tradizioni alpine si raccontava che chi portava con sé un ramoscello di ginepro non sentisse la stanchezza. Nei climi duri cresce con forme contorte e prostrate: è una bella immagine di resistenza.",
+        audio: "./audio/0-juniperus.mp3",
+        spotify: "https://open.spotify.com/track/7DSAEUvxU8FajXtRloy8M0"
+      },
+      {
+        nome: "Albero di Giuda cinese",
+        botanico: "Cercis chinensis",
+        bordo: "#e8b6ff", sfondo: "#f68a01",
+        cure: [
+          "Mettilo al sole o a mezz'ombra, all'aperto.",
+          "Tieni il terriccio leggermente umido, mai zuppo.",
+          "D'inverno perde le foglie: è normale.",
+          "Riparalo dal gelo intenso, perché in vaso le radici sono esposte.",
+          "Pota dopo la fioritura."
+        ],
+        significato: "Il Cercis chinensis è conosciuto anche come \"albero dell'amore\", e in spagnolo il suo parente europeo si chiama Árbol del amor.",
+        audio: "./audio/1-cercis.mp3",
+        spotify: "https://open.spotify.com/track/6QDbrhZDKku58X7iv7cKKr"
+      },
+      {
+        nome: "Corniolo giapponese",
+        botanico: "Cornus kousa",
+        bordo: "#47ddff", sfondo: "#fdc829",
+        cure: [
+          "Preferisce la mezz'ombra, riparato dal sole del pomeriggio.",
+          "Tieni il terriccio fresco e umido.",
+          "Se puoi, usa acqua poco calcarea, come l'acqua piovana.",
+          "Stai all'aperto: d'inverno perde le foglie ed è normale."
+        ],
+        significato: "Quelli che sembrano quattro petali bianchi sono in realtà brattee, sotto un gruppetto di fiori minuscoli giallo verdi. E il nome Cornus viene dal latino \"corno\", per la durezza del suo legno: una cosa delicata fuori e forte dentro.",
+        audio: "./audio/2-cornus.mp3",
+        spotify: "https://open.spotify.com/track/7EFFg3umzGzCnOIHG6Fr6V"
+      },
+      {
+        nome: "Abete rosso",
+        botanico: "Picea abies",
+        bordo: "#c1bf2c", sfondo: "#faccc7",
+        cure: [
+          "Tienilo all'aperto, al sole o a mezz'ombra.",
+          "Ama il freddo: non va tenuto in casa.",
+          "Tieni il terriccio umido, soprattutto d'estate.",
+          "In primavera pinza con le dita i germogli nuovi."
+        ],
+        significato: "È l'albero diventato leggenda, simbolo del Natale, e con il cristianesimo i suoi rami sempreverdi diventano emblema della vita eterna. Con il suo legno sono fatte le tavole armoniche dei violini più famosi, come quelli di Stradivari.",
+        audio: "./audio/3-picea.mp3",
+        spotify: "https://open.spotify.com/track/7uoFMmxln0GPXQ0AcCBXRq"
+      },
+      {
+        nome: "Albizia",
+        botanico: "Albizia julibrissin",
+        bordo: "#f38e00", sfondo: "#e5acfc",
+        cure: [
+          "Vuole pieno sole e caldo.",
+          "Annaffia spesso d'estate, poco d'inverno.",
+          "Teme il gelo forte: d'inverno mettila in un posto riparato e luminoso.",
+          "Di notte chiude le foglie: è normale."
+        ],
+        significato: "Il nome della specie viene dal persiano e significa \"fiore di seta\". La chiamano anche \"albero addormentato\", perché di notte le sue foglie si chiudono come se dormisse.",
+        audio: "./audio/4-albizia.mp3",
+        spotify: "https://open.spotify.com/track/3CUz2ibocoWifjw3mXP0aa"
+      },
+      {
+        nome: "Acero rosso",
+        botanico: "Acer",
+        bordo: "#ffc933", sfondo: "#45dcfd",
+        cure: [
+          "Mettilo a mezz'ombra, riparato dal sole forte e dal vento.",
+          "D'estate il terriccio deve restare sempre umido.",
+          "Stai all'aperto: d'inverno perde le foglie ed è normale.",
+          "In primavera pinza i germogli per tenere la chioma compatta."
+        ],
+        significato: "In Giappone le foglie rosse dell'acero sono un simbolo della transitorietà della vita, e una leggenda dice che sono le anime degli antenati che tornano a salutare i vivi. Esiste perfino una tradizione, il momijigari, che consiste nell'andare a contemplare gli aceri in autunno.",
+        audio: "./audio/5-acer.mp3",
+        spotify: "https://open.spotify.com/track/55leNp6KroYHp1x7FZueiq"
+      }
+    ];
 
-    document.querySelectorAll('[mindar-image-target]').forEach((target, i) => {
-      // Rettangolo colorato sopra il marker, per vedere se resta agganciato
-      const piano = document.createElement('a-plane');
-      piano.setAttribute('width', 1);
-      piano.setAttribute('height', 1.69);
-      piano.setAttribute('color', colori[i]);
-      piano.setAttribute('opacity', 0.45);
-      target.appendChild(piano);
+    /* ================================================================ */
 
-      target.addEventListener('targetFound', () => {
-        etichetta.textContent = target.dataset.nome;
-      });
-      target.addEventListener('targetLost', () => {
-        etichetta.textContent = 'Inquadra un cartellino';
-      });
+    const $ = (id) => document.getElementById(id);
+    const scheda = $('scheda'), pulsanti = $('pulsanti'), pannello = $('significato');
+    const btnSig = $('btnSignificato'), btnMusica = $('btnMusica');
+    let corrente = -1;
+    let audio = null;
+
+    function fermaAudio() {
+      if (audio) { audio.pause(); audio.currentTime = 0; }
+      btnSig.classList.remove('attivo');
+    }
+
+    function mostraPianta(i) {
+      if (i === corrente) return;
+      corrente = i;
+      const p = PIANTE[i];
+      fermaAudio();
+      pannello.classList.remove('visibile');
+      document.documentElement.style.setProperty('--bordo', p.bordo);
+      document.documentElement.style.setProperty('--sfondo', p.sfondo);
+      $('nome').textContent = p.nome;
+      $('botanico').textContent = p.botanico;
+      $('cure').innerHTML = p.cure.map(c => `<li>${c}</li>`).join('');
+      $('testoSignificato').textContent = p.significato;
+      btnMusica.href = p.spotify;
+      audio = new Audio(p.audio);
+      audio.addEventListener('ended', () => btnSig.classList.remove('attivo'));
+      $('suggerimento').style.display = 'none';
+      scheda.classList.add('visibile');
+      pulsanti.classList.add('visibili');
+    }
+
+    btnSig.addEventListener('click', () => {
+      if (corrente < 0) return;
+      const aperto = pannello.classList.toggle('visibile');
+      if (aperto) {
+        btnSig.classList.add('attivo');
+        // Se la registrazione non c'è ancora, resta solo il testo
+        audio.play().catch(() => {});
+      } else {
+        fermaAudio();
+      }
+    });
+    pannello.querySelector('.chiudi').addEventListener('click', () => {
+      pannello.classList.remove('visibile');
+      fermaAudio();
+    });
+
+    // La scheda resta sull'ultima pianta trovata anche se il cartellino esce dall'inquadratura
+    document.querySelectorAll('.target').forEach((t, i) => {
+      t.addEventListener('targetFound', () => mostraPianta(i));
     });
   </script>
 </body>
