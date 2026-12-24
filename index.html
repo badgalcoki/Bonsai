@@ -101,12 +101,12 @@
     device-orientation-permission-ui="enabled: false">
 
     <a-assets timeout="30000">
-      <a-asset-item id="m0" src="./modelli/0-juniperus.glb"></a-asset-item>
-      <a-asset-item id="m1" src="./modelli/1-cercis.glb"></a-asset-item>
-      <a-asset-item id="m2" src="./modelli/2-cornus.glb"></a-asset-item>
-      <a-asset-item id="m3" src="./modelli/3-picea.glb"></a-asset-item>
-      <a-asset-item id="m4" src="./modelli/4-albizia.glb"></a-asset-item>
-      <a-asset-item id="m5" src="./modelli/5-acer.glb"></a-asset-item>
+      <a-asset-item id="m0" src="./0-juniperus.glb"></a-asset-item>
+      <a-asset-item id="m1" src="./1-cercis.glb"></a-asset-item>
+      <a-asset-item id="m2" src="./2-cornus.glb"></a-asset-item>
+      <a-asset-item id="m3" src="./3-picea.glb"></a-asset-item>
+      <a-asset-item id="m4" src="./4-albizia.glb"></a-asset-item>
+      <a-asset-item id="m5" src="./5-acer.glb"></a-asset-item>
     </a-assets>
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -149,7 +149,7 @@
           "Pota pinzando i germogli nuovi in primavera e in estate."
         ],
         significato: "È una pianta legata a protezione, purificazione, guarigione e connessione con il divino. Nelle tradizioni alpine si raccontava che chi portava con sé un ramoscello di ginepro non sentisse la stanchezza. Nei climi duri cresce con forme contorte e prostrate: è una bella immagine di resistenza.",
-        audio: "./audio/0-juniperus.mp3",
+        audio: "./0-juniperus.mp3",
         spotify: "https://open.spotify.com/track/7DSAEUvxU8FajXtRloy8M0"
       },
       {
@@ -164,7 +164,7 @@
           "Pota dopo la fioritura."
         ],
         significato: "Il Cercis chinensis è conosciuto anche come \"albero dell'amore\", e in spagnolo il suo parente europeo si chiama Árbol del amor.",
-        audio: "./audio/1-cercis.mp3",
+        audio: "./1-cercis.mp3",
         spotify: "https://open.spotify.com/track/6QDbrhZDKku58X7iv7cKKr"
       },
       {
@@ -178,7 +178,7 @@
           "Stai all'aperto: d'inverno perde le foglie ed è normale."
         ],
         significato: "Quelli che sembrano quattro petali bianchi sono in realtà brattee, sotto un gruppetto di fiori minuscoli giallo verdi. E il nome Cornus viene dal latino \"corno\", per la durezza del suo legno: una cosa delicata fuori e forte dentro.",
-        audio: "./audio/2-cornus.mp3",
+        audio: "./2-cornus.mp3",
         spotify: "https://open.spotify.com/track/7EFFg3umzGzCnOIHG6Fr6V"
       },
       {
@@ -192,7 +192,7 @@
           "In primavera pinza con le dita i germogli nuovi."
         ],
         significato: "È l'albero diventato leggenda, simbolo del Natale, e con il cristianesimo i suoi rami sempreverdi diventano emblema della vita eterna. Con il suo legno sono fatte le tavole armoniche dei violini più famosi, come quelli di Stradivari.",
-        audio: "./audio/3-picea.mp3",
+        audio: "./3-picea.mp3",
         spotify: "https://open.spotify.com/track/7uoFMmxln0GPXQ0AcCBXRq"
       },
       {
@@ -206,7 +206,7 @@
           "Di notte chiude le foglie: è normale."
         ],
         significato: "Il nome della specie viene dal persiano e significa \"fiore di seta\". La chiamano anche \"albero addormentato\", perché di notte le sue foglie si chiudono come se dormisse.",
-        audio: "./audio/4-albizia.mp3",
+        audio: "./4-albizia.mp3",
         spotify: "https://open.spotify.com/track/3CUz2ibocoWifjw3mXP0aa"
       },
       {
@@ -220,7 +220,7 @@
           "In primavera pinza i germogli per tenere la chioma compatta."
         ],
         significato: "In Giappone le foglie rosse dell'acero sono un simbolo della transitorietà della vita, e una leggenda dice che sono le anime degli antenati che tornano a salutare i vivi. Esiste perfino una tradizione, il momijigari, che consiste nell'andare a contemplare gli aceri in autunno.",
-        audio: "./audio/5-acer.mp3",
+        audio: "./5-acer.mp3",
         spotify: "https://open.spotify.com/track/55leNp6KroYHp1x7FZueiq"
       }
     ];
@@ -258,20 +258,14 @@
       pulsanti.classList.add('visibili');
     }
 
+    // Il microfono fa solo partire o fermare la registrazione, senza testo
     btnSig.addEventListener('click', () => {
-      if (corrente < 0) return;
-      const aperto = pannello.classList.toggle('visibile');
-      if (aperto) {
-        btnSig.classList.add('attivo');
-        // Se la registrazione non c'è ancora, resta solo il testo
-        audio.play().catch(() => {});
+      if (corrente < 0 || !audio) return;
+      if (audio.paused) {
+        audio.play().then(() => btnSig.classList.add('attivo')).catch(() => {});
       } else {
         fermaAudio();
       }
-    });
-    pannello.querySelector('.chiudi').addEventListener('click', () => {
-      pannello.classList.remove('visibile');
-      fermaAudio();
     });
 
     // La scheda resta sull'ultima pianta trovata anche se il cartellino esce dall'inquadratura
